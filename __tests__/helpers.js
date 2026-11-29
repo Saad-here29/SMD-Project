@@ -1,17 +1,10 @@
-import { cardFromId } from '../src/engine/cards';
+﻿import { cardFromId } from '../src/engine/cards';
 import { createGame } from '../src/engine/game';
 
-/** Repeatable "random" numbers (mulberry32) so shuffles are the same on every test run. */
-export function seededRng(seed = 1) {
-  let a = seed;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+import { rngFromSeed } from '../src/engine/random';
+
+/** Repeatable "random" numbers for tests (same generator the app uses). */
+export const seededRng = (seed = 1) => rngFromSeed(seed);
 
 /**
  * Builds an exact situation for a test.
@@ -45,3 +38,4 @@ export function setup({
   state.current = current;
   return state;
 }
+

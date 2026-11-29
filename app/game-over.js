@@ -1,0 +1,87 @@
+import { useRouter } from 'expo-router';
+import { useEffect } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Button from '../src/components/Button';
+import { getStandings } from '../src/engine/game';
+import { useGame } from '../src/state/GameContext';
+import { colors, fonts, radius } from '../src/theme';
+import { errorFeedback, successFeedback } from '../src/utils/haptics';
+
+/** Final screen: win / lose, standings, Play Again and Home. */
+export default function GameOver() {
+  const router = useRouter();
+  const { game, settings, act } = useGame();
+  const won = game?.gameWinner === 0;
+
+  useEffect(() => {
+    if (!game) {
+      router.replace('/');
+      return;
+    }
+    (won ? successFeedback : errorFeedback)();
+  }, [game, won, router]);
+
+  if (!game) return <SafeAreaView style={styles.safe} />;
+  const standings = getStandings(game);
+
+  const playAgain = () => {
+    act('start', { settings }); // same name and opponent count
+    router.replace('/game');
+  };
+  const goHome = () => {
+    act('quit');
+    router.replace('/');
+  };
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={[styles.result, won ? styles.won : styles.lost]}>{won ? 'You won!' : 'You lost'}</Text>
+        <Text style={styles.sub}>
+          {won ? 'The last player standing.' : `${game.players[game.gameWinner].name} won the game.`} · {game.round}{' '}
+          {game.round === 1 ? 'round' : 'rounds'}
+        </Text>
+
+        <View style={styles.table}>
+          {standings.map((s, i) => (
+            <View key={s.name} style={[styles.row, i === 0 && styles.first]}>
+              <Text style={styles.rank}>{i + 1}</Text>
+              <View style={styles.nameBox}>
+                <Text style={styles.name}>
+                  {s.isHuman ? `${s.name} (you)` : s.name}
+                  {s.isWinner ? '  ★' : ''}
+                </Text>
+                <Text style={styles.detail}>
+                  {s.isWinner ? 'Winner' : `Out in round ${s.eliminatedInRound}`}
+                </Text>
+              </View>
+              <Text style={styles.total}>{s.total}</Text>
+            </View>
+          ))}
+        </View>
+
+        <Button title="Play Again" onPress={playAgain} style={styles.btn} />
+        <Button title="Home" variant="secondary" onPress={goHome} style={styles.btn} />
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.bg },
+  content: { padding: 24, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  result: { fontSize: 48, fontFamily: fonts.serif, textAlign: 'center', fontWeight: '700' },
+  won: { color: colors.gold },
+  lost: { color: colors.text },
+  sub: { color: colors.textMuted, textAlign: 'center', marginTop: 4, marginBottom: 20 },
+  table: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', padding: 14, borderTopWidth: 1, borderTopColor: colors.border },
+  first: { backgroundColor: colors.goldSoft, borderTopWidth: 0 },
+  rank: { color: colors.gold, fontSize: 20, fontFamily: fonts.serif, width: 32 },
+  nameBox: { flex: 1 },
+  name: { color: colors.text, fontSize: 16, fontWeight: '600' },
+  detail: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
+  total: { color: colors.text, fontSize: 20, fontWeight: '700' },
+  btn: { marginTop: 12 },
+});

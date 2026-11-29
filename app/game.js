@@ -1,0 +1,269 @@
+import { useRouter } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { BackHandler, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import CardBack from '../src/components/CardBack';
+import OpponentSeat from '../src/components/OpponentSeat';
+import PauseMenu from '../src/components/PauseMenu';
+import PenaltyBanner from '../src/components/PenaltyBanner';
+import PlayingCard from '../src/components/PlayingCard';
+import SuitPicker from '../src/components/SuitPicker';
+import { SUIT_NAMES, SUIT_SYMBOLS } from '../src/engine/constants';
+import { getPlayableForCurrent, getTopCard } from '../src/engine/game';
+import { useGame } from '../src/state/GameContext';
+import { BOT_DELAY_MS, colors, radius } from '../src/theme';
+import { describeEvent, sortHand } from '../src/utils/cardText';
+import { tapFeedback, warnFeedback } from '../src/utils/haptics';
+
+const TAP_LOCK_MS = 350; // ignores a second tap that arrives right after the first
+const ROUND_END_DELAY_MS = 1200; // let the player see the final move before the summary
+
+/** The table: opponents on top, piles in the middle, the player's hand at the bottom. */
+export default function GameScreen() {
+  const router = useRouter();
+  const { game, settings, act } = useGame();
+  const { width } = useWindowDimensions();
+  const [jackCard, setJackCard] = useState(null); // Jack waiting for a suit choice
+  const [paused, setPaused] = useState(false);
+  const tapLocked = useRef(false);
+
+  const playing = game?.phase === 'playing';
+  const current = game ? game.players[game.current] : null;
+  const humanTurn = playing && current.isHuman && !paused;
+  const botTurnNow = playing && !current.isHuman && !paused;
+
+  // No game (e.g. after Quit) -> go home. Round finished -> show the summary after a short pause.
+  useEffect(() => {
+    if (!game) {
+      router.replace('/');
+      return undefined;
+    }
+    if (game.phase !== 'playing') {
+      const timer = setTimeout(() => router.replace('/round-summary'), ROUND_END_DELAY_MS);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [game, router]);
+
+  // THE BOT LOOP: whenever it is a computer's turn, wait ~700 ms, then dispatch one bot move.
+  // Because `game` is a dependency, each move re-runs this effect for the next player.
+  useEffect(() => {
+    if (!botTurnNow) return undefined;
+    const timer = setTimeout(() => act('bot'), BOT_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [botTurnNow, game, act]);
+
+  // Android back button opens the pause menu instead of leaving the game.
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setPaused(true);
+      return true;
+    });
+    return () => sub.remove();
+  }, []);
+
+  const playableIds = useMemo(
+    () => new Set(humanTurn ? getPlayableForCurrent(game).map((c) => c.id) : []),
+    [game, humanTurn],
+  );
+
+  if (!game) return <SafeAreaView style={styles.safe} />;
+
+  const me = game.players[0];
+  const top = getTopCard(game);
+  const opponents = game.players.slice(1);
+  const perRow = Math.min(opponents.length, 3);
+  const seatWidth = Math.floor((width - 24 - (perRow - 1) * 8) / perRow);
+  const cardWidth = Math.max(52, Math.min(76, Math.floor(width / 6)));
+
+  /** Runs `fn` only on the human's turn and only once per quick double tap. */
+  const guarded = (fn) => {
+    if (!humanTurn || tapLocked.current) return;
+    tapLocked.current = true;
+    setTimeout(() => {
+      tapLocked.current = false;
+    }, TAP_LOCK_MS);
+    fn();
+  };
+
+  const onCardPress = (card) => {
+    if (!humanTurn) return;
+    if (!playableIds.has(card.id)) {
+      warnFeedback(); // tapped a card that cannot be played
+      return;
+    }
+    if (card.rank === 'J') {
+      setJackCard(card); // ask for a suit first
+      return;
+    }
+    guarded(() => {
+      tapFeedback();
+      act('play', { cardId: card.id });
+    });
+  };
+
+  const onPickSuit = (suit) => {
+    const card = jackCard;
+    setJackCard(null);
+    guarded(() => {
+      tapFeedback();
+      act('play', { cardId: card.id, suit });
+    });
+  };
+
+  const onAccept = () =>
+    guarded(() => {
+      warnFeedback();
+      act('accept');
+    });
+
+  const onDrawPile = () => {
+    if (!humanTurn) return;
+    if (game.penalty) {
+      onAccept(); // tapping the pile while a penalty is pending takes the penalty
+      return;
+    }
+    guarded(() => {
+      tapFeedback();
+      act('draw');
+    });
+  };
+
+  const restart = () => {
+    setPaused(false);
+    act('start', { settings });
+  };
+  const quit = () => {
+    setPaused(false);
+    act('quit');
+  };
+
+  const status = humanTurn
+    ? 'Your turn'
+    : playing
+      ? `${current.name} is thinking…`
+      : game.roundWinner === 0
+        ? 'You won the round!'
+        : `${game.players[game.roundWinner].name} won the round`;
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      {/* Top bar */}
+      <View style={styles.topBar}>
+        <Text style={styles.round}>Round {game.round}</Text>
+        <Pressable
+          onPress={() => setPaused(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Pause menu"
+          style={styles.pauseBtn}
+        >
+          <Text style={styles.pauseText}>II</Text>
+        </Pressable>
+      </View>
+
+      {/* Opponents */}
+      <View style={styles.seats}>
+        {opponents.map((p) => (
+          <OpponentSeat key={p.id} player={p} isCurrent={playing && game.current === p.id} width={seatWidth} />
+        ))}
+      </View>
+
+      {/* Piles */}
+      <View style={styles.table}>
+        <Pressable
+          onPress={onDrawPile}
+          accessibilityRole="button"
+          accessibilityLabel={`Draw pile, ${game.drawPile.length} cards`}
+          style={styles.pile}
+        >
+          <CardBack width={cardWidth} />
+          <Text style={styles.pileLabel}>Draw · {game.drawPile.length}</Text>
+        </Pressable>
+        <View style={styles.pile}>
+          <PlayingCard card={top} width={cardWidth} />
+          <Text style={styles.pileLabel}>Discard</Text>
+        </View>
+      </View>
+
+      {/* Info area: suit chip, penalty banner, status */}
+      <View style={styles.info}>
+        {game.demandedSuit && (
+          <View style={styles.suitChip} accessibilityLabel={`Suit to play: ${SUIT_NAMES[game.demandedSuit]}`}>
+            <Text
+              style={[
+                styles.suitChipText,
+                { color: game.demandedSuit === 'H' || game.demandedSuit === 'D' ? '#E0685B' : colors.text },
+              ]}
+            >
+              Play {SUIT_SYMBOLS[game.demandedSuit]} {SUIT_NAMES[game.demandedSuit]}
+            </Text>
+          </View>
+        )}
+        {game.penalty && playing && (
+          <PenaltyBanner penalty={game.penalty} humanTurn={humanTurn} onAccept={onAccept} />
+        )}
+        <Text style={[styles.status, humanTurn && styles.statusActive]}>{status}</Text>
+        <Text style={styles.event}>{describeEvent(game.lastEvent, game.players)}</Text>
+      </View>
+
+      {/* My hand */}
+      <View style={styles.handArea}>
+        <Text style={styles.handLabel}>
+          {me.name} · {me.hand.length} cards · {me.total} pts
+        </Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hand}>
+          {sortHand(me.hand).map((card, i) => (
+            <View key={card.id} style={{ marginLeft: i === 0 ? 0 : -Math.round(cardWidth * 0.3) }}>
+              <PlayingCard
+                card={card}
+                width={cardWidth}
+                playable={humanTurn && playableIds.has(card.id)}
+                dimmed={humanTurn && !playableIds.has(card.id)}
+                onPress={() => onCardPress(card)}
+              />
+            </View>
+          ))}
+        </ScrollView>
+      </View>
+
+      <SuitPicker visible={jackCard !== null} onPick={onPickSuit} onCancel={() => setJackCard(null)} />
+      <PauseMenu visible={paused} onResume={() => setPaused(false)} onRestart={restart} onQuit={quit} />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.bg },
+  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 4 },
+  round: { color: colors.textMuted, fontSize: 14, letterSpacing: 1, textTransform: 'uppercase' },
+  pauseBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceHigh,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pauseText: { color: colors.gold, fontWeight: '800' },
+  seats: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 8 },
+  table: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 28, minHeight: 120 },
+  pile: { alignItems: 'center' },
+  pileLabel: { color: colors.textMuted, fontSize: 12, marginTop: 6 },
+  info: { paddingHorizontal: 16, gap: 8, alignItems: 'stretch', minHeight: 72, justifyContent: 'flex-end' },
+  suitChip: {
+    alignSelf: 'center',
+    backgroundColor: colors.surfaceHigh,
+    borderColor: colors.gold,
+    borderWidth: 1,
+    borderRadius: radius.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  suitChipText: { fontWeight: '700', fontSize: 14 },
+  status: { color: colors.textMuted, textAlign: 'center', fontSize: 15, fontWeight: '600' },
+  statusActive: { color: colors.gold },
+  event: { color: colors.textMuted, textAlign: 'center', fontSize: 12, minHeight: 16 },
+  handArea: { paddingTop: 14, paddingBottom: 8 },
+  handLabel: { color: colors.text, fontSize: 13, paddingHorizontal: 16, marginBottom: 6 },
+  hand: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 6 },
+});
