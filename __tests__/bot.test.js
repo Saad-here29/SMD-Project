@@ -49,8 +49,9 @@ describe('bot decisions', () => {
 
   test('keeps the 7 of Hearts while it still holds many points', () => {
     expect(shouldPlaySevenOfHearts(hand('7H', 'KC', 'QD', 'JS'))).toBe(false); // 50 left
-    const s = setup({ hands: [['9H'], ['7H', 'KC', 'QD', 'JS']], top: '3S', current: 1 });
-    expect(decide(s)).toEqual({ action: 'play', cardId: 'JS', suit: 'C' }); // plays the Jack instead
+    const s = setup({ hands: [['9H'], ['7H', 'KC', 'QC', 'JS']], top: '3S', current: 1 });
+    // The Jack is played instead; Clubs is the suit it holds most of (KC, QC).
+    expect(decide(s)).toEqual({ action: 'play', cardId: 'JS', suit: 'C' });
   });
 
   test('plays the 7 of Hearts when little is left (it wins the round)', () => {
