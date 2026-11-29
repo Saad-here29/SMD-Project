@@ -1,11 +1,13 @@
 import { useRouter } from 'expo-router';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../src/components/Button';
 import Confetti from '../src/components/Confetti';
 import { getStandings } from '../src/engine/game';
+import { buildGameRecord } from '../src/services/gameRecord';
+import { saveGame } from '../src/services/gamesService';
 import { useGame } from '../src/state/GameContext';
 import { colors, fonts, radius } from '../src/theme';
 import { errorFeedback, successFeedback } from '../src/utils/haptics';
@@ -13,8 +15,18 @@ import { errorFeedback, successFeedback } from '../src/utils/haptics';
 /** Final screen: win / lose, standings, Play Again and Home. */
 export default function GameOver() {
   const router = useRouter();
-  const { game, settings, act } = useGame();
+  const { game, settings, startedAt, act } = useGame();
   const won = game?.gameWinner === 0;
+  const [saveStatus, setSaveStatus] = useState('saving'); // 'saving' | 'saved' | 'failed'
+  const saveStarted = useRef(false); // makes sure we save only ONCE per game
+
+  /** Sends the result to Firestore. Failure only shows a small message; it never blocks the screen. */
+  const save = useCallback(async () => {
+    setSaveStatus('saving');
+    const record = buildGameRecord(game, settings, startedAt, Date.now());
+    const result = await saveGame(record);
+    setSaveStatus(result.ok ? 'saved' : 'failed');
+  }, [game, settings, startedAt]);
 
   useEffect(() => {
     if (!game) {
@@ -22,7 +34,11 @@ export default function GameOver() {
       return;
     }
     (won ? successFeedback : errorFeedback)();
-  }, [game, won, router]);
+    if (!saveStarted.current) {
+      saveStarted.current = true;
+      save();
+    }
+  }, [game, won, router, save]);
 
   if (!game) return <SafeAreaView style={styles.safe} />;
   const standings = getStandings(game);
@@ -72,6 +88,17 @@ export default function GameOver() {
           ))}
         </View>
 
+        <View style={styles.saveBox} accessibilityLiveRegion="polite">
+          {saveStatus === 'saving' && <Text style={styles.saveText}>Saving result…</Text>}
+          {saveStatus === 'saved' && <Text style={[styles.saveText, styles.saveOk]}>Result saved to history</Text>}
+          {saveStatus === 'failed' && (
+            <>
+              <Text style={[styles.saveText, styles.saveFail]}>Couldn't save this game (offline?)</Text>
+              <Button title="Try again" variant="ghost" onPress={save} style={styles.retry} />
+            </>
+          )}
+        </View>
+
         <Button title="Play Again" onPress={playAgain} style={styles.btn} />
         <Button title="Home" variant="secondary" onPress={goHome} style={styles.btn} />
       </ScrollView>
@@ -96,4 +123,9 @@ const styles = StyleSheet.create({
   detail: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
   total: { color: colors.text, fontSize: 20, fontWeight: '700' },
   btn: { marginTop: 12 },
+  saveBox: { alignItems: 'center', marginTop: 16, minHeight: 24 },
+  saveText: { color: colors.textMuted, fontSize: 13 },
+  saveOk: { color: colors.success },
+  saveFail: { color: colors.danger },
+  retry: { minHeight: 40 },
 });
