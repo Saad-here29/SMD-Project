@@ -1,6 +1,7 @@
 ﻿import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../src/components/Button';
 import { loadSettings, saveSettings } from '../src/services/storage';
@@ -44,12 +45,12 @@ export default function Home() {
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <View style={styles.hero}>
+          <Animated.View entering={FadeInDown.duration(600)} style={styles.hero}>
             <Text style={styles.logo}>502</Text>
             <Text style={styles.tagline}>The card game of survival</Text>
-          </View>
+          </Animated.View>
 
-          <View style={styles.panel}>
+          <Animated.View entering={FadeInUp.delay(250).duration(500)} style={styles.panel}>
             <Text style={styles.label}>Your name</Text>
             <TextInput
               value={name}
@@ -69,7 +70,7 @@ export default function Home() {
               </Text>
               <StepButton label="+" onPress={() => changeOpponents(1)} disabled={opponents >= MAX_OPPONENTS} />
             </View>
-          </View>
+          </Animated.View>
 
           <Button title="Start Game" onPress={startGame} style={styles.btn} />
           <Button title="History" variant="secondary" onPress={() => router.push('/history')} style={styles.btn} />

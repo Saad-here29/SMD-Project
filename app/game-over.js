@@ -1,8 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../src/components/Button';
+import Confetti from '../src/components/Confetti';
 import { getStandings } from '../src/engine/game';
 import { useGame } from '../src/state/GameContext';
 import { colors, fonts, radius } from '../src/theme';
@@ -37,7 +39,12 @@ export default function GameOver() {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[styles.result, won ? styles.won : styles.lost]}>{won ? 'You won!' : 'You lost'}</Text>
+        <Animated.Text
+          entering={ZoomIn.springify().damping(10).duration(700)}
+          style={[styles.result, won ? styles.won : styles.lost]}
+        >
+          {won ? 'You won!' : 'You lost'}
+        </Animated.Text>
         <Text style={styles.sub}>
           {won ? 'The last player standing.' : `${game.players[game.gameWinner].name} won the game.`} · {game.round}{' '}
           {game.round === 1 ? 'round' : 'rounds'}
@@ -45,7 +52,11 @@ export default function GameOver() {
 
         <View style={styles.table}>
           {standings.map((s, i) => (
-            <View key={s.name} style={[styles.row, i === 0 && styles.first]}>
+            <Animated.View
+              key={s.name}
+              entering={FadeInDown.delay(400 + i * 100).duration(400)}
+              style={[styles.row, i === 0 && styles.first]}
+            >
               <Text style={styles.rank}>{i + 1}</Text>
               <View style={styles.nameBox}>
                 <Text style={styles.name}>
@@ -57,13 +68,14 @@ export default function GameOver() {
                 </Text>
               </View>
               <Text style={styles.total}>{s.total}</Text>
-            </View>
+            </Animated.View>
           ))}
         </View>
 
         <Button title="Play Again" onPress={playAgain} style={styles.btn} />
         <Button title="Home" variant="secondary" onPress={goHome} style={styles.btn} />
       </ScrollView>
+      {won && <Confetti />}
     </SafeAreaView>
   );
 }

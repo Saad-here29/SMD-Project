@@ -1,17 +1,28 @@
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { SUIT_NAMES, SUIT_SYMBOLS } from '../engine/constants';
 import { colors, fonts } from '../theme';
+
+const LIFT_PX = -12; // how far a playable card rises above the others
 
 /**
  * A face-up playing card. Sizes scale from `width` so it works on any phone.
  * @param {{card: object, width?: number, playable?: boolean, dimmed?: boolean, onPress?: Function}} props
- *  - playable: raised with a gold outline (the player can play it now)
+ *  - playable: springs upward with a gold outline (the player can play it now)
  *  - dimmed: faded (it cannot be played now)
  */
 export default function PlayingCard({ card, width = 64, playable = false, dimmed = false, onPress }) {
   const height = Math.round(width * 1.42);
   const ink = card.suit === 'H' || card.suit === 'D' ? colors.suitRed : colors.suitDark;
   const symbol = SUIT_SYMBOLS[card.suit];
+
+  // Smoothly lifts the card when it becomes playable and lowers it when it is not.
+  const lift = useSharedValue(0);
+  useEffect(() => {
+    lift.value = withSpring(playable ? LIFT_PX : 0, { damping: 14, stiffness: 180 });
+  }, [playable, lift]);
+  const liftStyle = useAnimatedStyle(() => ({ transform: [{ translateY: lift.value }] }));
 
   const face = (
     <View
@@ -30,14 +41,15 @@ export default function PlayingCard({ card, width = 64, playable = false, dimmed
 
   if (!onPress) return face;
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${card.rank} of ${SUIT_NAMES[card.suit]}${playable ? ', playable' : ''}`}
-      style={{ transform: [{ translateY: playable ? -12 : 0 }] }}
-    >
-      {face}
-    </Pressable>
+    <Animated.View style={liftStyle}>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={`${card.rank} of ${SUIT_NAMES[card.suit]}${playable ? ', playable' : ''}`}
+      >
+        {face}
+      </Pressable>
+    </Animated.View>
   );
 }
 

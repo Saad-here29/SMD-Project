@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../src/components/Button';
 import { ELIMINATION_SCORE } from '../src/engine/constants';
@@ -49,10 +50,14 @@ export default function RoundSummary() {
             <Text style={[styles.cell, styles.headText]}>Round</Text>
             <Text style={[styles.cell, styles.headText]}>Total</Text>
           </View>
-          {game.players.map((p) => {
+          {game.players.map((p, i) => {
             const outNow = last.eliminated.includes(p.id);
             return (
-              <View key={p.id} style={[styles.row, p.eliminated && !outNow && styles.faded]}>
+              <Animated.View
+                key={p.id}
+                entering={FadeInDown.delay(150 + i * 90).duration(400)}
+                style={[styles.row, p.eliminated && !outNow && styles.faded]}
+              >
                 <View style={[styles.cell, styles.nameCell]}>
                   <Text style={styles.name} numberOfLines={1}>
                     {p.name}
@@ -63,7 +68,7 @@ export default function RoundSummary() {
                 </View>
                 <Text style={styles.cell}>{p.eliminated && !outNow ? '–' : `+${last.points[p.id]}`}</Text>
                 <Text style={[styles.cell, styles.total, p.total >= ELIMINATION_SCORE && styles.over]}>{p.total}</Text>
-              </View>
+              </Animated.View>
             );
           })}
         </View>

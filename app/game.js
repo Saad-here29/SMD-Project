@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import CardBack from '../src/components/CardBack';
+import DrawPile from '../src/components/DrawPile';
 import OpponentSeat from '../src/components/OpponentSeat';
 import PauseMenu from '../src/components/PauseMenu';
 import PenaltyBanner from '../src/components/PenaltyBanner';
@@ -170,17 +171,12 @@ export default function GameScreen() {
 
       {/* Piles */}
       <View style={styles.table}>
-        <Pressable
-          onPress={onDrawPile}
-          accessibilityRole="button"
-          accessibilityLabel={`Draw pile, ${game.drawPile.length} cards`}
-          style={styles.pile}
-        >
-          <CardBack width={cardWidth} />
-          <Text style={styles.pileLabel}>Draw · {game.drawPile.length}</Text>
-        </Pressable>
+        <DrawPile count={game.drawPile.length} width={cardWidth} onPress={onDrawPile} />
         <View style={styles.pile}>
-          <PlayingCard card={top} width={cardWidth} />
+          {/* key={top.id}: every newly played card is a NEW element, so it springs in */}
+          <Animated.View key={top.id} entering={ZoomIn.springify().damping(14).duration(350)}>
+            <PlayingCard card={top} width={cardWidth} />
+          </Animated.View>
           <Text style={styles.pileLabel}>Discard</Text>
         </View>
       </View>
@@ -213,7 +209,13 @@ export default function GameScreen() {
         </Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hand}>
           {sortHand(me.hand).map((card, i) => (
-            <View key={card.id} style={{ marginLeft: i === 0 ? 0 : -Math.round(cardWidth * 0.3) }}>
+            // key={card.id}: only cards that are NEW (dealt or drawn) run the entering animation.
+            // The small stagger makes the first deal look like cards being dealt one by one.
+            <Animated.View
+              key={card.id}
+              entering={FadeInDown.delay(Math.min(i, 8) * 45).springify().damping(15)}
+              style={{ marginLeft: i === 0 ? 0 : -Math.round(cardWidth * 0.3) }}
+            >
               <PlayingCard
                 card={card}
                 width={cardWidth}
@@ -221,7 +223,7 @@ export default function GameScreen() {
                 dimmed={humanTurn && !playableIds.has(card.id)}
                 onPress={() => onCardPress(card)}
               />
-            </View>
+            </Animated.View>
           ))}
         </ScrollView>
       </View>
