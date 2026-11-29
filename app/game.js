@@ -239,8 +239,8 @@ const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 4 },
   round: { color: colors.textMuted, fontSize: 14, letterSpacing: 1, textTransform: 'uppercase' },
   pauseBtn: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     borderRadius: radius.pill,
     backgroundColor: colors.surfaceHigh,
     alignItems: 'center',
