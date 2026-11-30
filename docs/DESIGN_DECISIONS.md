@@ -61,6 +61,12 @@ felt and does not copy the reference website.
 Why: dark with one gold accent reads as elegant, makes the ivory cards stand out, and is easy on
 the eyes. Red is kept for hearts, diamonds and warnings, so it keeps its meaning.
 
+**Finishing touches:** a soft dark gradient behind every screen with two faint corner suit symbols;
+a gold gradient on the main button; thin gold outlines (`goldLine`) on panels; cards with corner
+indexes like real cards and a glowing gold outline when playable; card backs with a ringed "502";
+a stacked draw pile; a rounded "mat" under the two piles; and an initial-letter avatar on each
+opponent that lights up on their turn. These are visual only. No game logic is involved.
+
 ### Typography
 A **serif** (Georgia on iOS, the system serif on Android) for the big "502", titles and card
 numbers, giving a classic playing-card feel. A clean **sans-serif** for interface text. System

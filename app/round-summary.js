@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../src/components/Button';
+import ScreenBackground from '../src/components/ScreenBackground';
 import { ELIMINATION_SCORE } from '../src/engine/constants';
 import { useGame } from '../src/state/GameContext';
 import { colors, fonts, radius } from '../src/theme';
@@ -37,8 +38,9 @@ export default function RoundSummary() {
   const buttonTitle = gameOver ? 'See final result' : humanOut ? 'See final result' : 'Next Round';
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <ScreenBackground>
       <ScrollView contentContainerStyle={styles.content}>
+        <Text style={styles.kicker}>◆ Round summary ◆</Text>
         <Text style={styles.title}>Round {last.round} complete</Text>
         <Text style={styles.sub}>
           {game.players[last.winner].isHuman ? 'You' : game.players[last.winner].name} ended the round
@@ -79,20 +81,21 @@ export default function RoundSummary() {
         )}
         <Button title={buttonTitle} onPress={onContinue} style={styles.btn} />
       </ScrollView>
-    </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   content: { padding: 24, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  title: { color: colors.text, fontSize: 30, fontFamily: fonts.serif, textAlign: 'center' },
+  kicker: { color: colors.gold, textAlign: 'center', fontSize: 12, letterSpacing: 3, textTransform: 'uppercase', marginBottom: 6 },
+  title: { color: colors.text, fontSize: 32, fontFamily: fonts.serif, textAlign: 'center' },
   sub: { color: colors.textMuted, textAlign: 'center', marginTop: 4, marginBottom: 20 },
   table: {
-    backgroundColor: colors.surface,
+    backgroundColor: 'rgba(23, 28, 38, 0.92)',
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.goldLine,
     overflow: 'hidden',
   },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 14, borderTopWidth: 1, borderTopColor: colors.border },

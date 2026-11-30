@@ -29,6 +29,7 @@ Every file in the project, what it is for, and what is inside it.
 | `expo-font` | Expo's custom-font module. It is listed in the `plugins` of `app.json`, so it is kept. The app currently uses system fonts and does not import it directly. |
 | **`react-native-reanimated`** | **The animation library.** Card dealing, play slide-in, draw pop, penalty shake, win confetti. |
 | `react-native-worklets` | Required by Reanimated 4 (runs animation code on the UI thread). |
+| `expo-linear-gradient` | The dark screen background gradient and the gold gradient on the primary button. |
 | `expo-haptics` | Vibration feedback on taps, warnings, win and loss. |
 | `@react-native-async-storage/async-storage` | Saves the player's name and opponent count on the phone. |
 | `firebase` | The Firebase JavaScript SDK. We use Cloud Firestore for game history. |
@@ -70,11 +71,12 @@ Every file in the project, what it is for, and what is inside it.
 
 | File | Purpose |
 |---|---|
-| `Button.js` | The standard button (primary / secondary / ghost). |
-| `PlayingCard.js` | A face-up card. Springs upward when playable; dimmed when not. |
-| `CardBack.js` | The back of a card (draw pile, opponents). |
-| `DrawPile.js` | The draw pile with the "pop" animation. |
-| `OpponentSeat.js` | One computer player: name, fanned card backs, count, total, active highlight. |
+| `ScreenBackground.js` | Shared screen background: dark gradient, two faint corner suit symbols, and the safe-area padding. Used by every screen. |
+| `Button.js` | The standard button (primary = gold gradient / secondary = gold outline / ghost). |
+| `PlayingCard.js` | A face-up card with corner indexes and a big suit symbol. Springs upward with a gold glow when playable; dimmed when not. |
+| `CardBack.js` | The back of a card (draw pile, opponents): gold frame, corner diamonds, ringed "502". |
+| `DrawPile.js` | The draw pile drawn as a small stack, with the "pop" animation. |
+| `OpponentSeat.js` | One computer player: initial avatar, name, fanned card backs, count, points chip, glowing frame on their turn. |
 | `PenaltyBanner.js` | Red banner for a pending penalty. Shakes when it appears or grows; has the accept button. |
 | `SuitPicker.js` | Modal to choose a suit after a Jack. |
 | `PauseMenu.js` | Modal with Resume, Restart and Quit. |

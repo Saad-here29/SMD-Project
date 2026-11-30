@@ -1,8 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../../src/components/Button';
+import ScreenBackground from '../../src/components/ScreenBackground';
 import { fetchGame } from '../../src/services/gamesService';
 import { colors, fonts, radius } from '../../src/theme';
 import { formatDate, formatDuration } from '../../src/utils/format';
@@ -32,7 +32,7 @@ export default function GameDetails() {
   const won = game?.result === 'won';
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <ScreenBackground>
       <ScrollView contentContainerStyle={styles.content}>
         <Button title="← Back" variant="ghost" onPress={() => router.back()} style={styles.back} />
 
@@ -78,7 +78,7 @@ export default function GameDetails() {
           </>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
@@ -93,7 +93,6 @@ function Stat({ label, value }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
   content: { padding: 20, maxWidth: 560, width: '100%', alignSelf: 'center' },
   back: { alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 0 },
   center: { alignItems: 'center', gap: 8, marginTop: 40 },
@@ -104,11 +103,11 @@ const styles = StyleSheet.create({
   won: { color: colors.gold },
   lost: { color: colors.text },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginVertical: 20 },
-  stat: { flexGrow: 1, flexBasis: '45%', backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: 14, alignItems: 'center' },
+  stat: { flexGrow: 1, flexBasis: '45%', backgroundColor: 'rgba(23, 28, 38, 0.92)', borderRadius: radius.md, borderWidth: 1, borderColor: colors.goldLine, padding: 14, alignItems: 'center' },
   statValue: { color: colors.text, fontSize: 24, fontWeight: '700' },
   statLabel: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
   sectionTitle: { color: colors.textMuted, fontSize: 13, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 },
-  table: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  table: { backgroundColor: 'rgba(23, 28, 38, 0.92)', borderRadius: radius.lg, borderWidth: 1, borderColor: colors.goldLine, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', padding: 14, borderTopWidth: 1, borderTopColor: colors.border },
   first: { backgroundColor: colors.goldSoft, borderTopWidth: 0 },
   rank: { color: colors.gold, fontSize: 20, fontFamily: fonts.serif, width: 32 },

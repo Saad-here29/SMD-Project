@@ -8,6 +8,7 @@ import OpponentSeat from '../src/components/OpponentSeat';
 import PauseMenu from '../src/components/PauseMenu';
 import PenaltyBanner from '../src/components/PenaltyBanner';
 import PlayingCard from '../src/components/PlayingCard';
+import ScreenBackground from '../src/components/ScreenBackground';
 import SuitPicker from '../src/components/SuitPicker';
 import { SUIT_NAMES, SUIT_SYMBOLS } from '../src/engine/constants';
 import { getPlayableForCurrent, getTopCard } from '../src/engine/game';
@@ -148,10 +149,13 @@ export default function GameScreen() {
         : `${game.players[game.roundWinner].name} won the round`;
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <ScreenBackground>
       {/* Top bar */}
       <View style={styles.topBar}>
-        <Text style={styles.round}>Round {game.round}</Text>
+        <View style={styles.roundChip}>
+          <View style={styles.roundDot} />
+          <Text style={styles.round}>Round {game.round}</Text>
+        </View>
         <Pressable
           onPress={() => setPaused(true)}
           accessibilityRole="button"
@@ -171,13 +175,16 @@ export default function GameScreen() {
 
       {/* Piles */}
       <View style={styles.table}>
-        <DrawPile count={game.drawPile.length} width={cardWidth} onPress={onDrawPile} />
-        <View style={styles.pile}>
-          {/* key={top.id}: every newly played card is a NEW element, so it springs in */}
-          <Animated.View key={top.id} entering={ZoomIn.springify().damping(14).duration(350)}>
-            <PlayingCard card={top} width={cardWidth} />
-          </Animated.View>
-          <Text style={styles.pileLabel}>Discard</Text>
+        {/* The "mat": a soft rounded panel with a thin gold edge that holds both piles */}
+        <View style={styles.mat}>
+          <DrawPile count={game.drawPile.length} width={cardWidth} onPress={onDrawPile} />
+          <View style={styles.pile}>
+            {/* key={top.id}: every newly played card is a NEW element, so it springs in */}
+            <Animated.View key={top.id} entering={ZoomIn.springify().damping(14).duration(350)}>
+              <PlayingCard card={top} width={cardWidth} />
+            </Animated.View>
+            <Text style={styles.pileLabel}>Discard</Text>
+          </View>
         </View>
       </View>
 
@@ -198,7 +205,9 @@ export default function GameScreen() {
         {game.penalty && playing && (
           <PenaltyBanner penalty={game.penalty} humanTurn={humanTurn} onAccept={onAccept} />
         )}
-        <Text style={[styles.status, humanTurn && styles.statusActive]}>{status}</Text>
+        <View style={[styles.statusPill, humanTurn && styles.statusPillActive]}>
+          <Text style={[styles.status, humanTurn && styles.statusActive]}>{status}</Text>
+        </View>
         <Text style={styles.event}>{describeEvent(game.lastEvent, game.players)}</Text>
       </View>
 
@@ -230,27 +239,52 @@ export default function GameScreen() {
 
       <SuitPicker visible={jackCard !== null} onPick={onPickSuit} onCancel={() => setJackCard(null)} />
       <PauseMenu visible={paused} onResume={() => setPaused(false)} onRestart={restart} onQuit={quit} />
-    </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 4 },
-  round: { color: colors.textMuted, fontSize: 14, letterSpacing: 1, textTransform: 'uppercase' },
+  roundChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(23, 28, 38, 0.88)',
+    borderWidth: 1,
+    borderColor: colors.goldLine,
+    borderRadius: radius.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+  },
+  roundDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.gold, marginRight: 8 },
+  round: { color: colors.text, fontSize: 13, letterSpacing: 1.5, textTransform: 'uppercase', fontWeight: '700' },
   pauseBtn: {
     width: 44,
     height: 44,
     borderRadius: radius.pill,
-    backgroundColor: colors.surfaceHigh,
+    backgroundColor: 'rgba(23, 28, 38, 0.88)',
+    borderWidth: 1,
+    borderColor: colors.goldLine,
     alignItems: 'center',
     justifyContent: 'center',
   },
   pauseText: { color: colors.gold, fontWeight: '800' },
-  seats: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 8 },
-  table: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 28, minHeight: 120 },
+  seats: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 10 },
+  table: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 120 },
+  mat: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 28,
+    paddingVertical: 22,
+    paddingHorizontal: 30,
+    borderRadius: 32,
+    borderWidth: 1,
+    borderColor: colors.goldLine,
+    backgroundColor: 'rgba(255, 255, 255, 0.035)',
+  },
   pile: { alignItems: 'center' },
-  pileLabel: { color: colors.textMuted, fontSize: 12, marginTop: 6 },
+  pileLabel: { color: colors.textMuted, fontSize: 12, marginTop: 6, letterSpacing: 0.5 },
   info: { paddingHorizontal: 16, gap: 8, alignItems: 'stretch', minHeight: 72, justifyContent: 'flex-end' },
   suitChip: {
     alignSelf: 'center',
@@ -262,10 +296,29 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   suitChipText: { fontWeight: '700', fontSize: 14 },
+  statusPill: {
+    alignSelf: 'center',
+    paddingHorizontal: 18,
+    paddingVertical: 6,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: 'rgba(23, 28, 38, 0.7)',
+  },
+  statusPillActive: { borderColor: colors.gold, backgroundColor: colors.goldSoft },
   status: { color: colors.textMuted, textAlign: 'center', fontSize: 15, fontWeight: '600' },
-  statusActive: { color: colors.gold },
+  statusActive: { color: colors.goldLight },
   event: { color: colors.textMuted, textAlign: 'center', fontSize: 12, minHeight: 16 },
-  handArea: { paddingTop: 14, paddingBottom: 8 },
-  handLabel: { color: colors.text, fontSize: 13, paddingHorizontal: 16, marginBottom: 6 },
+  handArea: {
+    paddingTop: 12,
+    paddingBottom: 8,
+    marginTop: 8,
+    backgroundColor: 'rgba(23, 28, 38, 0.92)',
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+    borderTopWidth: 1,
+    borderColor: colors.goldLine,
+  },
+  handLabel: { color: colors.text, fontSize: 13, paddingHorizontal: 20, marginBottom: 2, fontWeight: '600' },
   hand: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 6 },
 });

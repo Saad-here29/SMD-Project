@@ -11,8 +11,13 @@ export const colors = {
   surface: '#171C26', // panels and cards of UI
   surfaceHigh: '#1F2633', // raised panels, buttons
   border: '#2A3342',
+  bgTop: '#171E2E', // top of the screen gradient
+  bgBottom: '#0A0D12', // bottom of the screen gradient
   gold: '#D9B26A', // the single accent colour
+  goldLight: '#EFD398', // highlight end of gold gradients
+  goldDark: '#B48A46', // shadow end of gold gradients
   goldSoft: 'rgba(217, 178, 106, 0.16)',
+  goldLine: 'rgba(217, 178, 106, 0.30)', // thin gold borders
   text: '#E8EAF0',
   textMuted: '#8B94A7',
   cardFace: '#F4EFE3', // ivory card

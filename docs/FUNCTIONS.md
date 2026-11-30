@@ -114,6 +114,7 @@ Each component is a function that receives **props** and returns UI.
 
 | Component | Props | Used by |
 |---|---|---|
+| `ScreenBackground` | `children` | every screen (gradient background + safe area) |
 | `Button` | `title`, `onPress`, `variant` (`primary`/`secondary`/`ghost`), `disabled`, `style` | all screens, modals |
 | `PlayingCard` | `card`, `width`, `playable`, `dimmed`, `onPress` | `game.js` (hand and discard pile) |
 | `CardBack` | `width` | `DrawPile`, `OpponentSeat` |

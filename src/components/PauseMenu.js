@@ -11,6 +11,7 @@ export default function PauseMenu({ visible, onResume, onRestart, onQuit }) {
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onResume}>
       <View style={styles.overlay}>
         <View style={styles.sheet}>
+          <View style={styles.accent} />
           <Text style={styles.title}>Paused</Text>
           <Button title="Resume" onPress={onResume} style={styles.btn} />
           <Button title="Restart game" variant="secondary" onPress={onRestart} style={styles.btn} />
@@ -27,9 +28,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.goldLine,
     padding: 20,
+    overflow: 'hidden',
   },
-  title: { color: colors.text, fontSize: 24, fontFamily: fonts.serif, textAlign: 'center', marginBottom: 16 },
+  accent: { position: 'absolute', top: 0, left: 0, right: 0, height: 3, backgroundColor: colors.gold },
+  title: { color: colors.text, fontSize: 26, fontFamily: fonts.serif, textAlign: 'center', marginTop: 4, marginBottom: 16 },
   btn: { marginBottom: 10 },
 });

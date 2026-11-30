@@ -1,8 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../../src/components/Button';
+import ScreenBackground from '../../src/components/ScreenBackground';
 import { fetchGames } from '../../src/services/gamesService';
 import { colors, fonts, radius } from '../../src/theme';
 import { formatDate } from '../../src/utils/format';
@@ -32,7 +32,7 @@ export default function History() {
   }, [load]);
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <ScreenBackground>
       <View style={styles.header}>
         <Text style={styles.title}>History</Text>
         <Button title="Back" variant="ghost" onPress={() => router.back()} style={styles.back} />
@@ -69,7 +69,7 @@ export default function History() {
           renderItem={({ item }) => <GameRow game={item} onPress={() => router.push(`/history/${item.id}`)} />}
         />
       )}
-    </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
@@ -98,7 +98,6 @@ function GameRow({ game, onPress }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 8 },
   title: { color: colors.text, fontSize: 30, fontFamily: fonts.serif },
   back: { minHeight: 44 },
@@ -107,7 +106,7 @@ const styles = StyleSheet.create({
   muted: { color: colors.textMuted, textAlign: 'center' },
   errorTitle: { color: colors.text, fontSize: 20, fontFamily: fonts.serif },
   retry: { marginTop: 8, alignSelf: 'stretch' },
-  row: { backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: 14 },
+  row: { backgroundColor: 'rgba(23, 28, 38, 0.92)', borderRadius: radius.md, borderWidth: 1, borderColor: colors.goldLine, padding: 14 },
   rowPressed: { borderColor: colors.gold },
   rowTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   date: { color: colors.text, fontSize: 16, fontWeight: '600' },

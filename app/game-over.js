@@ -5,6 +5,7 @@ import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../src/components/Button';
 import Confetti from '../src/components/Confetti';
+import ScreenBackground from '../src/components/ScreenBackground';
 import { getStandings } from '../src/engine/game';
 import { buildGameRecord } from '../src/services/gameRecord';
 import { saveGame } from '../src/services/gamesService';
@@ -53,8 +54,9 @@ export default function GameOver() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <ScreenBackground>
       <ScrollView contentContainerStyle={styles.content}>
+        <Text style={[styles.emblem, won ? styles.emblemWon : styles.emblemLost]}>{won ? '♛' : '♠'}</Text>
         <Animated.Text
           entering={ZoomIn.springify().damping(10).duration(700)}
           style={[styles.result, won ? styles.won : styles.lost]}
@@ -103,18 +105,21 @@ export default function GameOver() {
         <Button title="Home" variant="secondary" onPress={goHome} style={styles.btn} />
       </ScrollView>
       {won && <Confetti />}
-    </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   content: { padding: 24, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  emblem: { fontSize: 64, textAlign: 'center', fontFamily: fonts.serif },
+  emblemWon: { color: colors.gold, textShadowColor: 'rgba(217, 178, 106, 0.5)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 16 },
+  emblemLost: { color: 'rgba(232, 234, 240, 0.35)' },
   result: { fontSize: 48, fontFamily: fonts.serif, textAlign: 'center', fontWeight: '700' },
   won: { color: colors.gold },
   lost: { color: colors.text },
   sub: { color: colors.textMuted, textAlign: 'center', marginTop: 4, marginBottom: 20 },
-  table: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  table: { backgroundColor: 'rgba(23, 28, 38, 0.92)', borderRadius: radius.lg, borderWidth: 1, borderColor: colors.goldLine, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', padding: 14, borderTopWidth: 1, borderTopColor: colors.border },
   first: { backgroundColor: colors.goldSoft, borderTopWidth: 0 },
   rank: { color: colors.gold, fontSize: 20, fontFamily: fonts.serif, width: 32 },
