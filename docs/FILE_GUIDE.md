@@ -26,7 +26,7 @@ Every file in the project, what it is for, and what is inside it.
 | `react-native-screens`, `react-native-safe-area-context` | Native screen containers and safe-area handling (notches, status bar). Used by Router; we also use `SafeAreaView` directly. |
 | `react-native-gesture-handler` | Gesture support used by the navigation libraries. Our own code does not import it directly. |
 | `expo-status-bar` | Controls the status bar colour (light text on the dark theme). |
-| `expo-font` | Installed by Expo Router's setup. The app currently uses system fonts. |
+| `expo-font` | Expo's custom-font module. It is listed in the `plugins` of `app.json`, so it is kept. The app currently uses system fonts and does not import it directly. |
 | **`react-native-reanimated`** | **The animation library.** Card dealing, play slide-in, draw pop, penalty shake, win confetti. |
 | `react-native-worklets` | Required by Reanimated 4 (runs animation code on the UI thread). |
 | `expo-haptics` | Vibration feedback on taps, warnings, win and loss. |
@@ -93,7 +93,7 @@ Every file in the project, what it is for, and what is inside it.
 
 | File | Purpose |
 |---|---|
-| `src/theme/index.js` | Colours, spacing, corner radius, fonts, and the 700 ms bot delay. |
+| `src/theme/index.js` | Colours, corner radius, fonts, and the 700 ms bot delay. |
 | `src/utils/haptics.js` | `tapFeedback`, `warnFeedback`, `successFeedback`, `errorFeedback`. Safe if the device has no vibration. |
 | `src/utils/cardText.js` | `shortCard`, `sortHand`, `describeEvent`. |
 | `src/utils/format.js` | `formatDate`, `formatDuration`. |
@@ -112,5 +112,6 @@ Every file in the project, what it is for, and what is inside it.
 
 | File | Purpose |
 |---|---|
-| `assets/*.png` | App icon, adaptive icon layers, splash image, favicon (from the Expo template). |
+| `assets/*.png` | App icon, the three Android adaptive-icon layers, and the favicon (all referenced in `app.json`). |
+| `README.md` | Project overview, how to install and run, tech stack, screenshot placeholders, links to the docs. |
 | `docs/*.md` | This documentation. |

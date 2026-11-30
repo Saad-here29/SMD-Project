@@ -23,7 +23,6 @@ export const colors = {
   overlay: 'rgba(5, 7, 10, 0.72)',
 };
 
-export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
 export const radius = { sm: 8, md: 12, lg: 18, pill: 999 };
 
 // System serif for titles and card numbers (no extra font download needed, works in Expo Go).

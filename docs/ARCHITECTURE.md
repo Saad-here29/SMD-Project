@@ -56,11 +56,11 @@ SMD-Project/
 │   ├── state/            useReducer + Context that connect the UI to the engine
 │   ├── components/       Reusable UI pieces
 │   ├── services/         Firebase, local storage, the record saved to Firestore
-│   ├── theme/            Colours, spacing, fonts (the "Midnight Slate" design)
+│   ├── theme/            Colours, corner radius, fonts (the "Midnight Slate" design)
 │   └── utils/            Small helpers: haptics, card text, date formatting
 ├── __tests__/            Jest tests
 ├── docs/                 This documentation
-├── assets/               App icon and splash images
+├── assets/               App icon images
 ├── app.json              Expo app settings
 ├── babel.config.js       JavaScript compiler settings
 ├── package.json          Dependencies and scripts

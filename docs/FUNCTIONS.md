@@ -108,6 +108,35 @@ act('play', { cardId: 'JS', suit: 'D' });  // Jack naming Diamonds
 | `getDb()` | nothing | the Firestore instance, or `null` if `.env` is incomplete | services |
 | `loadSettings()` / `saveSettings(s)` | settings | saved or loaded name and opponent count | `index.js` |
 
+## Components (`src/components/`)
+
+Each component is a function that receives **props** and returns UI.
+
+| Component | Props | Used by |
+|---|---|---|
+| `Button` | `title`, `onPress`, `variant` (`primary`/`secondary`/`ghost`), `disabled`, `style` | all screens, modals |
+| `PlayingCard` | `card`, `width`, `playable`, `dimmed`, `onPress` | `game.js` (hand and discard pile) |
+| `CardBack` | `width` | `DrawPile`, `OpponentSeat` |
+| `DrawPile` | `count`, `width`, `onPress` | `game.js` |
+| `OpponentSeat` | `player`, `isCurrent`, `width` | `game.js` |
+| `PenaltyBanner` | `penalty`, `humanTurn`, `onAccept` | `game.js` |
+| `penaltyMessage(penalty)` | a penalty object → text such as `"Draw 4 or play a 2"` | `PenaltyBanner` |
+| `SuitPicker` | `visible`, `onPick(suit)`, `onCancel` | `game.js` (after a Jack) |
+| `PauseMenu` | `visible`, `onResume`, `onRestart`, `onQuit` | `game.js` |
+| `Confetti` | none | `game-over.js` (only when you win) |
+
+## Screens (`app/`)
+
+| Screen (default export) | File | What it does |
+|---|---|---|
+| `RootLayout` | `_layout.js` | Wraps the app in `GameProvider`; sets the stack options. |
+| `Home` | `index.js` | Name, opponent stepper, Start Game, History. |
+| `GameScreen` | `game.js` | The table and the bot loop. |
+| `RoundSummary` | `round-summary.js` | Round points, totals, eliminations; Next Round or See final result. |
+| `GameOver` | `game-over.js` | Result, standings, saves the game, Play Again / Home. |
+| `History` | `history/index.js` | List of saved games. |
+| `GameDetails` | `history/[id].js` | One saved game. |
+
 ## Utilities
 
 - `tapFeedback()`, `warnFeedback()`, `successFeedback()`, `errorFeedback()`: vibrate (silently ignored if unsupported).
